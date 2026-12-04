@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.local
+dist/
+supabase/.temp/
+.vercel/
+.DS_Store
