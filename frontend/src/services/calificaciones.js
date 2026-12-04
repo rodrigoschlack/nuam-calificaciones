@@ -7,9 +7,15 @@ const COLUMNAS = 'id_calificacion, ejercicio, codigo_mercado, instrumento, fecha
   + 'calificacion_factores(numero, monto::text, factor::text)';
 export const TAMANO_PAGINA = 50;
 
-function lanzar({ data, error, count }) {
+// Respuesta simple (RPC o lista): devuelve solo los datos o lanza el error
+function lanzar({ data, error }) {
   if (error) throw error;
-  return count === undefined ? data : { data, count };
+  return data;
+}
+// Respuesta paginada: datos + total de filas
+function lanzarConTotal({ data, error, count }) {
+  if (error) throw error;
+  return { data, count: count ?? 0 };
 }
 
 /** Grilla con prioridad local (vista v_calificaciones_vigentes). El auditor ve todas las versiones. */
@@ -25,7 +31,7 @@ export async function buscarCalificaciones({ ejercicio, mercado, origen, instrum
   if (origen) q = q.eq('origen', origen);
   if (declaracion) q = q.eq('tipo_declaracion', declaracion);
   if (instrumento) q = q.ilike('instrumento', `%${instrumento.replace(/[%_\\]/g, '')}%`);
-  return lanzar(await q);
+  return lanzarConTotal(await q);
 }
 
 export async function existeLlave({ ejercicio, mercado, instrumento, secuencia, idCorredor }) {

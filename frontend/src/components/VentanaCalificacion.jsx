@@ -16,13 +16,16 @@ import {
   copiarALocal, eliminarCalificacion, existeLlave, ingresarCalificacion, modificarCalificacion,
 } from '../services/calificaciones';
 
+// 192770580.0000 -> 192770580 ; 12.5000 -> 12.5 (solo para mostrar en el formulario)
+const sinCerosFinales = (v) => (v.includes('.') ? v.replace(/\.?0+$/, '') : v);
+
 function valoresIniciales(c) {
   if (!c) return { modo: 'montos', montos: {}, factores: {} };
   const filas = c.calificacion_factores ?? [];
   const conMontos = filas.length > 0 && filas.every((f) => f.monto !== null && f.monto !== undefined);
   return {
     modo: conMontos ? 'montos' : 'factores',
-    montos: conMontos ? Object.fromEntries(filas.map((f) => [f.numero, String(f.monto)])) : {},
+    montos: conMontos ? Object.fromEntries(filas.map((f) => [f.numero, sinCerosFinales(String(f.monto))])) : {},
     factores: Object.fromEntries(filas.map((f) => [f.numero, String(f.factor)])),
   };
 }
@@ -216,7 +219,7 @@ export default function VentanaCalificacion({ calificacion, comoLocal = false, o
             <b>{datos.instrumento}</b> · {DECLARACIONES[datos.tipo_declaracion]} · {datos.codigo_mercado} · ejercicio {datos.ejercicio} ·
             pago {datos.fecha_pago} · secuencia {datos.secuencia_evento}
           </p>
-          {comoLocal && <div className="alerta-info">Se creará una versión <b>local</b> para su corredora. La calificación oficial de la Bolsa no cambia.</div>}
+          {comoLocal && <div className="alerta-info"><span>Se creará una versión <b>local</b> para su corredora. La calificación oficial de la Bolsa no cambia.</span></div>}
           <fieldset className="barra">
             <legend className="sr">Ingresar por</legend>
             <label className="check"><input type="radio" name="modo" value="montos" checked={modo === 'montos'} onChange={() => setModo('montos')} /> Por montos (convierte a factores)</label>

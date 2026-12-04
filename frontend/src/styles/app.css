@@ -139,7 +139,7 @@ pre.json{background:var(--gris);padding:8px;border-radius:4px;font-size:12px;ove
   main{padding:12px 12px 80px}
   .filtros,.filtros.carga,.rejilla,.rejilla4,.rejilla.dos-col{grid-template-columns:1fr 1fr}
   .calc{grid-template-columns:repeat(2,1fr)}
-  .velo{padding:0;align-items:stretch}.modal,.modal.ancho{max-height:100vh;border-radius:0}
+  .velo{padding:0}.modal{max-height:100vh}.velo:has(.modal.ancho){align-items:stretch}.modal.ancho{border-radius:0}
   .login .caja{grid-template-columns:1fr}.login .lado{padding:20px}.login form{padding:20px}
   .barra .btn{flex:1 1 auto}
   .grilla{max-height:none}
