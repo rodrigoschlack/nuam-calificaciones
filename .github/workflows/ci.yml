@@ -1,0 +1,27 @@
+# Integración continua: nada llega a main sin pasar estas puertas de calidad y seguridad
+name: ci
+on: [pull_request, push]
+jobs:
+  calidad-y-seguridad:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Secretos en el repositorio (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Front End · dependencias, compilación y pruebas de validación
+        working-directory: frontend
+        run: npm install && npm run build && npm test && npm audit --audit-level=high
+        env:
+          VITE_SUPABASE_URL: https://ejemplo.supabase.co
+          VITE_SUPABASE_ANON_KEY: clave-publica-de-prueba
+      - name: Pruebas de base de datos (unitarias, integración, seguridad y rendimiento)
+        env: { PGHOST: localhost, PGPORT: 5432, PGPASSWORD: postgres }
+        run: ./tests/run_pruebas_db.sh | tee salida.txt && grep -q "aprobadas de" salida.txt
