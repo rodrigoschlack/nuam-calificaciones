@@ -73,12 +73,18 @@ Deno.serve(async (req) => {
       ]);
       if (e1 || e2) throw e1 ?? e2;
       const porId = new Map(auth.users.map((u) => [u.id, u]));
+      // listUsers no trae los factores MFA: se consultan por usuario (pocos usuarios, en paralelo)
+      const conMfa = new Set<string>();
+      await Promise.all((perfiles ?? []).map(async (p) => {
+        const { data: f } = await servicio.auth.admin.mfa.listFactors({ userId: p.id });
+        if ((f?.factors ?? []).some((x) => x.status === 'verified')) conMfa.add(p.id);
+      }));
       const usuarios = (perfiles ?? []).map((p) => {
         const u = porId.get(p.id);
         return {
           id: p.id, nombre: p.nombre, correo: p.correo ?? u?.email, rol: p.rol, activo: p.activo,
           corredora: (p.corredores as { nombre?: string } | null)?.nombre ?? null,
-          mfa: (u?.factors ?? []).some((f) => f.status === 'verified'),
+          mfa: conMfa.has(p.id),
           ultimo_acceso: u?.last_sign_in_at ?? null,
         };
       });

@@ -148,7 +148,7 @@ export default function BitacoraPage() {
               <thead><tr><th scope="col">#</th><th scope="col">Fecha y hora</th><th scope="col">Usuario</th><th scope="col">Tipo</th><th scope="col">Detalle</th></tr></thead>
               <tbody>{eventos.data.map((e) => (
                 <tr key={e.id_evento}><td>{e.id_evento}</td><td>{fechaHora(e.fecha)}</td><td>{e.perfiles?.nombre ?? '—'}</td>
-                  <td><span className="chip alerta">{e.tipo}</span></td><td className="ajustable"><code>{JSON.stringify(e.detalle)}</code></td></tr>))}
+                  <td><span className="chip alerta">{e.tipo}</span></td><td className="ajustable">{Object.entries(e.detalle ?? {}).map(([k, v]) => <div key={k}><b>{k}:</b> {typeof v === 'object' ? JSON.stringify(v) : String(v)}</div>)}</td></tr>))}
               </tbody>
             </table></div>
           ))}
