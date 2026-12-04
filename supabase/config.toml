@@ -1,0 +1,23 @@
+# Configuración del proyecto Supabase (Supabase CLI). Proyecto de producción: mqayvmcknhschjwpoodw (São Paulo)
+project_id = "nuam-calificaciones"
+
+[api]
+schemas = ["public"]              # el esquema "private" NO se expone por la API REST
+
+[auth]
+site_url = "https://nuam-calificaciones.vercel.app"
+jwt_expiry = 3600                 # 1 hora; el refresh token renueva la sesión
+enable_signup = false             # sin auto-registro: el administrador crea cada usuario (RF-23)
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true             # MFA TOTP obligatoria para ADMIN_BOLSA y AUDITOR (aal2 exigido en la base)
+
+[auth.rate_limit]
+sign_in_sign_ups = 30             # intentos por 5 minutos por IP (fuerza bruta)
+
+[realtime]
+enabled = false                   # sin datos en vivo: la grilla se consulta al buscar y tras grabar
+
+[functions.gestion-usuarios]
+verify_jwt = true
