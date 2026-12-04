@@ -1,0 +1,24 @@
+# Registro histórico: primera ejecución del 13-11-2026 (versión 2.0, antes de quitar el asistente de IA y Realtime).
+# Se conserva como evidencia de los hallazgos H-01 a H-05. La ejecución vigente está en resultados_db.csv.
+id_prueba | case | obtenido
+U-01 | APROBADA | 8=0.52277431; 9=0.17400052; 10=0.00000000; 11=0.30322517; suma 1.00000000
+U-02 | APROBADA | 22012 MONTOS_EN_CERO
+U-03 | APROBADA | 0.16666667 + 0.16666667 + 0.66666667 = 1.00000001
+U-04 | APROBADA | 22023 MONTOS_INVALIDOS | 22023 MONTOS_INVALIDOS | 22023 MONTOS_INVALIDOS
+U-05 | APROBADA | 23514 SUMA_FACTORES_EXCEDE_1 | 23514 SUMA_FACTORES_EXCEDE_1
+U-06 | APROBADA | 23514 new row for relation "calificaciones" violates check constraint "calificaciones_secuencia_evento_check" | 22008 date/time field value out of range
+U-07 | FALLIDA | 8=0.25000000; 11=0.75000000 y fecha sin cambio
+I-01 | APROBADA | A ve 0.50000000; B ve 0.52277431; Bolsa sigue en 0.52277431
+I-02 | APROBADA | 0 leídas, 0 modificadas, 0 borradas; inserción: 42501 new row violates row-level security policy for table "calificaciones"
+I-03 | APROBADA | 42501 permission denied for table bitacora | 42501 permission denied for table bitacora | 42501 BITACORA_INMUTABLE | 42501 BITACORA_INMUTABLE
+I-04 | APROBADA | 6 registros; usuario y valores correctos: t
+I-05 | APROBADA | Auditor ve 6; ingreso del auditor: 42501 ACCESO_DENEGADO; corredor ve 0
+I-06 | APROBADA | 42501 permission denied for table calificaciones | 42501 permission denied for function calcular_factores
+I-07 | APROBADA | 23514 SUMA_FACTORES_EXCEDE_1 y 0 filas nuevas
+I-08 | APROBADA | +1 calificación; LOTE-A con factor 8 = 0.75000000 y fuente ARCHIVO
+I-09 | APROBADA | 42501 CONFIRMACION_SOLO_WEB y 0 grabadas
+I-10 | APROBADA | Otro corredor: 42501 NO_ENCONTRADA_O_SIN_PERMISO; fuente ASISTENTE_MCP; bitácora ASISTENTE_MCP
+I-11 | APROBADA | 23514 PERIODO_CERRADO; 0 perfiles cambiados; 0 calificaciones de la Bolsa cambiadas
+I-12 | APROBADA | 0 vistas y 0 modificadas
+(19 rows)
+R-01 | FALLIDA | ERROR: SUMA_FACTORES_EXCEDE_1: la calificación 22 suma 1.00000002 en los factores 8 a 19 (carga de 10.000 filas rechazada)

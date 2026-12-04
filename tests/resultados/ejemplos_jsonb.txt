@@ -1,0 +1,40 @@
+== E1. Auditor: historial de cambios de factores de una calificación (documentos JSONB de la bitácora)
+SET
+        fecha        |    accion    | forma  | f08_antes  | f08_despues 
+---------------------+--------------+--------+------------+-------------
+ 2026-12-03 19:39:07 | MODIFICACION | MANUAL | 0.52277431 | 0.25000000
+ 2026-12-03 19:39:07 | MODIFICACION | MANUAL | 0.52277431 | 0.50000000
+ 2026-12-03 19:39:07 | MODIFICACION | MANUAL | 0.25000000 | 0.50000000
+
+== E2. Auditor: ¿qué se grabó por carga masiva? (búsqueda por contenido con el índice GIN)
+        fecha        |      llave_negocio       | fuente  
+---------------------+--------------------------+---------
+ 2026-12-03 19:39:07 | 2025-CFI-LOTE-A-220001   | ARCHIVO
+ 2026-12-03 19:39:07 | 2025-CFI-LOTE-A-220001   | ARCHIVO
+ 2026-12-03 19:39:07 | 2025-CFI-LOTE-B-220002   | ARCHIVO
+ 2026-12-03 19:39:08 | 2025-ACC-CALENT-1-900001 | ARCHIVO
+ 2026-12-03 19:39:08 | 2025-ACC-CALENT-2-900002 | ARCHIVO
+
+RESET
+== E3. Errores de una carga guardados como arreglo JSON y consultados por fila y columna
+INSERT 0 1
+ id_carga | fila | columna  |                      mensaje                      
+----------+------+----------+---------------------------------------------------
+        1 | 2    | FEC_PAGO | Formato inválido o fecha inexistente (DD-MM-AAAA)
+        1 | 4    | MERCADO  | Debe ser ACC, CFI, FM
+
+== E4. Evento de seguridad con detalle JSON, ligado a su perfil por clave foránea
+INSERT 0 1
+        fecha        |          nombre          |   rol    |      tipo       | operacion |         motivo         
+---------------------+--------------------------+----------+-----------------+-----------+------------------------
+ 2026-12-03 19:39:17 | analista (pacifico.demo) | CORREDOR | ACCESO_DENEGADO | UPDATE    | fila de otra corredora
+
+== E5. Plan de ejecución: la búsqueda por contenido usa el índice GIN
+SET
+                                   QUERY PLAN                                   
+--------------------------------------------------------------------------------
+ Bitmap Heap Scan on bitacora
+   Recheck Cond: (valores_nuevos @> '{"fuente_ingreso": "ARCHIVO"}'::jsonb)
+   ->  Bitmap Index Scan on idx_bitacora_valores
+         Index Cond: (valores_nuevos @> '{"fuente_ingreso": "ARCHIVO"}'::jsonb)
+
