@@ -146,9 +146,17 @@ BEGIN
 END $$;
 
 -- E-09: no hay auto-registro: una cuenta sin rol asignado por el administrador no se crea
+-- (el trigger es diferido desde la migración 0009: se fuerza su revisión con SET CONSTRAINTS ... IMMEDIATE)
 DO $$
-DECLARE e text := pruebas.error_de($q$INSERT INTO auth.users (id, email, raw_app_meta_data) VALUES (gen_random_uuid(), 'intruso@correo.demo', '{"provider":"email"}')$q$);
+DECLARE e text;
 BEGIN
+  BEGIN
+    INSERT INTO auth.users (id, email, raw_app_meta_data) VALUES (gen_random_uuid(), 'intruso@correo.demo', '{"provider":"email"}');
+    SET CONSTRAINTS ALL IMMEDIATE;
+    e := 'SIN ERROR';
+  EXCEPTION WHEN OTHERS THEN
+    e := SQLSTATE || ' ' || split_part(SQLERRM, ':', 1);
+  END;
   PERFORM pruebas.registrar('E-09', 'SEGURIDAD', 'RF-23 · Pauta 3.3 · OWASP A07',
     'Registro de una cuenta nueva sin rol (lo que haría un auto-registro desde la página)',
     '42501 AUTOREGISTRO_DESHABILITADO', e, e = '42501 AUTOREGISTRO_DESHABILITADO');
